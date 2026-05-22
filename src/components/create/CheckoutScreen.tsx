@@ -35,27 +35,43 @@ export function CheckoutScreen({ previewMode }: CheckoutScreenProps) {
     setLoading(true);
     ensureRetrospectiveId();
     const state = useCreateStore.getState();
+    const slug = state.slug!;
 
     try {
-      const res = await fetch("/api/retrospectives", {
+      // 1) Salva rascunho (paid: false) — retrospectiva existe mas bloqueada
+      const saveRes = await fetch("/api/retrospectives", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: state.retrospectiveId,
-          slug: state.slug,
+          slug,
           basics: state.basics,
           story: state.story,
           personality: state.personality,
           photos: state.photos,
           generated: state.generated,
-          paymentMethod,
         }),
       });
+      if (!saveRes.ok) throw new Error("save");
 
-      if (!res.ok) throw new Error("Payment failed");
+      // 2) Cria sessão de pagamento (Stripe/Asaas no futuro; mock hoje)
+      const checkoutRes = await fetch("/api/payment/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, method: paymentMethod }),
+      });
+      if (!checkoutRes.ok) throw new Error("checkout");
+      const { sessionId } = await checkoutRes.json();
 
-      const data = await res.json();
-      router.push(`/sucesso?slug=${data.slug}`);
+      // 3) Confirma pagamento → paid: true + narrativa Gemini final
+      const confirmRes = await fetch("/api/payment/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, sessionId }),
+      });
+      if (!confirmRes.ok) throw new Error("confirm");
+
+      router.push(`/sucesso?slug=${slug}`);
     } catch {
       alert("Erro ao processar. Tente novamente.");
     } finally {

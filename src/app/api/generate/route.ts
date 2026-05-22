@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { generateNarrativeWithGemini, isGeminiEnabled } from "@/lib/gemini";
 import { generateNarrative } from "@/lib/narrative";
 
 export async function POST(request: NextRequest) {
   try {
     const { basics, story, personality } = await request.json();
 
-    // OpenAI integration placeholder — uses template engine for now
-    // Set OPENAI_API_KEY in .env to enable real AI generation
-    if (process.env.OPENAI_API_KEY) {
-      // Future: call OpenAI API with structured prompt
-    }
+    const generated = isGeminiEnabled()
+      ? await generateNarrativeWithGemini(basics, story, personality)
+      : generateNarrative(basics, story, personality);
 
-    const generated = generateNarrative(basics, story, personality);
-    return NextResponse.json({ generated });
+    return NextResponse.json({
+      generated,
+      provider: isGeminiEnabled() ? "gemini" : "template",
+    });
   } catch {
     return NextResponse.json(
       { error: "Generation failed" },

@@ -1,0 +1,2 @@
+-- Schema de referência (já executado no SQL Editor)
+-- Tabelas: retrospectives, payment_sessions

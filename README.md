@@ -8,7 +8,7 @@ Experiência emocional premium para casais — retrospectiva personalizada com f
 - **Tailwind CSS 4**
 - **Framer Motion**
 - **Zustand** (estado + auto-save local)
-- Armazenamento local em `.data/` (pronto para Supabase/Firebase)
+- **Supabase** (PostgreSQL) — com fallback local `.data/` se env não configurada
 
 ## Começar
 
@@ -30,7 +30,10 @@ cp .env.example .env.local
 | Variável | Descrição |
 |----------|-----------|
 | `NEXT_PUBLIC_APP_URL` | URL pública (links de compartilhamento e OG) |
-| `OPENAI_API_KEY` | Narrativa com IA real (opcional) |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave servidor (API routes) — nunca expor no client |
+| `GEMINI_API_KEY` | Narrativa com Gemini (fallback: templates locais) |
+| `STRIPE_*` | Pagamento real (hoje: mock em dev) |
 
 ## Fluxo do produto
 
@@ -43,9 +46,9 @@ cp .env.example .env.local
 
 ## Integrações futuras
 
-- **Mercado Pago / Stripe** — substituir mock em `api/retrospectives`
-- **OpenAI** — `api/generate` já preparado
-- **Supabase** — substituir `lib/storage.ts`
+- **Stripe** (recomendado) — PIX + cartão; webhooks estáveis. Ver `src/lib/payment.ts`
+- **Gemini** — `GEMINI_API_KEY` + `src/lib/gemini.ts`
+- SQL inicial: rode o script no SQL Editor do Supabase (tabelas `retrospectives` + `payment_sessions`)
 
 ## Deploy
 
